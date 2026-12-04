@@ -118,24 +118,50 @@ export function CommandHud({
       </div>
 
       {activeMode !== "contact" && (
-        <section className="lp3d-hero" aria-live="polite">
-          <span className="lp3d-eyebrow">{active.eyebrow}</span>
-          <h1 data-testid="lp3d-title">{active.title}</h1>
-          <p className={infoOpen ? "lp3d-hero-desc" : "lp3d-hero-desc is-clamped"}>{active.description}</p>
-          <button type="button" className="lp3d-panel-toggle lp3d-hero-more" onClick={() => setInfoOpen((open) => !open)}>
-            {infoOpen ? copy.hud.hideInfo : copy.hud.showInfo}
+        <>
+          <button
+            type="button"
+            className={`lp3d-info-fab${infoOpen ? " is-open" : ""}`}
+            aria-label={infoOpen ? copy.hud.hideInfo : copy.hud.showInfo}
+            aria-expanded={infoOpen}
+            aria-controls="lp3d-mode-info"
+            onClick={() => setInfoOpen((open) => !open)}
+            title={active.label}
+          >
+            <Icon name="info" size={18} />
           </button>
           {infoOpen && (
-            <div className="lp3d-hero-tags">
-              {copy.projectTags.map((tag) => <span key={tag}>{tag}</span>)}
-            </div>
+            <section className="lp3d-info-popover" id="lp3d-mode-info" aria-live="polite">
+              <div className="lp3d-info-popover-head">
+                <span className="lp3d-eyebrow">{active.eyebrow}</span>
+                <button type="button" className="lp3d-info-close" aria-label={copy.hud.hideInfo} onClick={() => setInfoOpen(false)}>
+                  <Icon name="close" size={14} />
+                </button>
+              </div>
+              <h1 data-testid="lp3d-title">{active.title}</h1>
+              <p className="lp3d-hero-desc">{active.description}</p>
+              <div className="lp3d-hero-tags">
+                {copy.projectTags.map((tag) => <span key={tag}>{tag}</span>)}
+              </div>
+            </section>
           )}
-        </section>
+        </>
       )}
 
       {activeMode === "contact" && (
         <section className="lp3d-mode-panel lp3d-contact-panel lp3d-contact-panel--top" aria-label={copy.contact.label}>
-          <header className="lp3d-panel-head"><span>{copy.contact.eyebrow}</span></header>
+          <header className="lp3d-panel-head lp3d-panel-head--row">
+            <span>{copy.contact.eyebrow}</span>
+            <button
+              type="button"
+              className="lp3d-contact-info-btn"
+              aria-label={infoOpen ? copy.hud.hideInfo : copy.hud.showInfo}
+              aria-expanded={infoOpen}
+              onClick={() => setInfoOpen((open) => !open)}
+            >
+              <Icon name="info" size={15} />
+            </button>
+          </header>
           <a className="lp3d-contact-wa" href={CONTACT_CONTENT.whatsappUrl} target="_blank" rel="noreferrer">
             <Icon name="whatsapp" size={14} />
             <span>{copy.contact.ctaWhatsapp}</span>
@@ -166,9 +192,6 @@ export function CommandHud({
               </div>
             </>
           )}
-          <button type="button" className="lp3d-panel-toggle lp3d-contact-toggle" onClick={() => setInfoOpen((open) => !open)}>
-            {infoOpen ? copy.hud.hideInfo : copy.hud.showInfo}
-          </button>
         </section>
       )}
 

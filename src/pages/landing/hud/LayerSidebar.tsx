@@ -58,10 +58,10 @@ export function LayerSidebar({
 
       <div className="lp3d-radial-items" aria-hidden={!open}>
         {COMMAND_MODES.map((item, index) => {
-          const start = Math.PI / 10;
-          const end = Math.PI / 2;
+          const start = Math.PI / 12;
+          const end = Math.PI / 2 - Math.PI / 18;
           const angle = start + (index / Math.max(1, total - 1)) * (end - start);
-          const radius = 84;
+          const radius = 104;
           const x = Math.cos(angle) * radius;
           const y = Math.sin(angle) * radius;
           const modeLabel = modes[index]?.label ?? item.id;
