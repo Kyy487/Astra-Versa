@@ -193,9 +193,9 @@ html:has(.lp3d) #root { min-height: 100%; height: auto; margin: 0; }
   gap: 8px;
   min-height: 38px;
   padding: 0 12px;
-  border: 1px solid rgba(22, 43, 35, 0.14);
+  border: 1px solid rgba(22, 43, 35, 0.1);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
   color: var(--lp-text);
   font: 600 12px "Inter", system-ui, sans-serif;
   cursor: pointer;
@@ -206,8 +206,8 @@ html:has(.lp3d) #root { min-height: 100%; height: auto; margin: 0; }
 }
 .lp3d-theme-trigger:hover,
 .lp3d-theme-trigger.is-open {
-  border-color: rgba(228, 107, 36, 0.4);
-  background: rgba(255, 255, 255, 0.32);
+  border-color: rgba(228, 107, 36, 0.35);
+  background: rgba(255, 255, 255, 0.2);
 }
 .lp3d-theme-trigger svg:last-child { opacity: 0.72; transform: rotate(90deg); }
 .lp3d-theme-trigger.is-open svg:last-child { transform: rotate(-90deg); }
@@ -220,9 +220,9 @@ html:has(.lp3d) #root { min-height: 100%; height: auto; margin: 0; }
   align-items: center;
   gap: 4px;
   padding: 6px;
-  border: 1px solid rgba(22, 43, 35, 0.12);
+  border: 1px solid rgba(22, 43, 35, 0.1);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.1);
   box-shadow: none;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);

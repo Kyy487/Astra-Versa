@@ -162,12 +162,12 @@ export function CommandHud({
               <Icon name="info" size={15} />
             </button>
           </header>
-          <a className="lp3d-contact-wa" href={CONTACT_CONTENT.whatsappUrl} target="_blank" rel="noreferrer">
-            <Icon name="whatsapp" size={14} />
-            <span>{copy.contact.ctaWhatsapp}</span>
-          </a>
           {infoOpen && (
             <>
+              <a className="lp3d-contact-wa" href={CONTACT_CONTENT.whatsappUrl} target="_blank" rel="noreferrer">
+                <Icon name="whatsapp" size={14} />
+                <span>{copy.contact.ctaWhatsapp}</span>
+              </a>
               <div className="lp3d-contact-grid">
                 <a className="lp3d-contact-card" href={CONTACT_CONTENT.instagramUrl} target="_blank" rel="noreferrer">
                   <span className="lp3d-contact-card-icon"><Icon name="instagram" size={14} /></span>
