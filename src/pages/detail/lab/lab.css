@@ -449,23 +449,62 @@
 @media (max-width: 820px) {
   .lp3d-lab-screen .lab-detail {
     top: auto;
-    right: 12px;
-    bottom: 12px;
-    left: 12px;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
     width: auto;
     max-height: min(72vh, 720px);
+    max-height: min(72dvh, 720px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
     padding: 16px;
   }
+  .lp3d-lab-screen .lab-detail-close { width: 44px; height: 44px; }
   .lp3d-lab-screen .lab-id-card { grid-template-columns: 104px minmax(0, 1fr); gap: 12px; }
   .lp3d-lab-screen .lab-id-photo { width: 104px; height: 104px; }
   .lp3d-lab-screen .lab-id-name { font-size: 22px; }
   .lp3d-lab-screen .lab-skills { grid-template-columns: 1fr; }
+  .lp3d-lab-screen .lab-center-hint {
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    width: calc(100% - 24px);
+    max-width: 420px;
+    white-space: normal;
+  }
+  .lp3d-lab-screen .lab-marker-badge { padding: 5px 8px; font-size: 9px; }
   .lp3d--assets .lp3d-bottom-dock {
     bottom: 12px;
     width: max-content;
     max-width: calc(100% - 24px);
   }
   .lp3d--assets .lp3d-dashboard { min-width: 0; padding: 0 22px; }
+}
+
+@media (max-width: 560px) {
+  .lp3d-lab-screen .lab-detail { padding: 14px; border-radius: 16px; }
+  .lp3d-lab-screen .lab-detail-head { margin-bottom: 10px; }
+  .lp3d-lab-screen .lab-detail-kicker { font-size: 10px; }
+  .lp3d-lab-screen .lab-id-card { grid-template-columns: 84px minmax(0, 1fr); gap: 10px; }
+  .lp3d-lab-screen .lab-id-photo { width: 84px; height: 84px; border-radius: 14px; font-size: 26px; }
+  .lp3d-lab-screen .lab-id-name { font-size: 20px; }
+  .lp3d-lab-screen .lab-id-role { font-size: 12.5px; }
+  .lp3d-lab-screen .lab-id-badge { margin-top: 8px; padding: 5px 9px; font-size: 10px; }
+  .lp3d-lab-screen .lab-detail-section { margin-top: 12px; }
+  .lp3d-lab-screen .lab-role-social-row { grid-template-columns: 1fr; gap: 10px; align-items: start; }
+  .lp3d-lab-screen .lab-role-pills { flex-wrap: wrap; }
+  .lp3d-lab-screen .lab-social-link { width: 44px; height: 44px; }
+  .lp3d-lab-screen .lab-skills { grid-template-columns: 1fr; gap: 8px; }
+  .lp3d-lab-screen .lab-skill-item { padding: 11px 12px; font-size: 12.5px; }
+  .lp3d-lab-screen .lab-contribution { padding: 10px 12px; }
+  .lp3d-lab-screen .lab-contribution p { font-size: 12px; }
+  .lp3d-lab-screen .lab-center-hint {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: calc(100% - 20px);
+    max-width: 320px;
+    padding: 8px 14px;
+    font-size: 12px;
+    white-space: normal;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
