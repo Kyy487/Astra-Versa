@@ -44,9 +44,9 @@ export function ContactHotspot({ id, label, detail, position, cardPosition, size
         <boxGeometry args={size} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
-      <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} position={[0, -size[1] / 2 + 0.02, 0]}>
+      <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} position={[0, -size[1] / 2 + 0.06, 0]}>
         <ringGeometry args={[Math.max(size[0], size[2]) * 0.42, Math.max(size[0], size[2]) * 0.5, 32]} />
-        <meshBasicMaterial color={active ? "#34d399" : "#7dd3fc"} transparent opacity={0} />
+        <meshBasicMaterial color={active ? "#34d399" : "#7dd3fc"} transparent opacity={0} polygonOffset polygonOffsetFactor={-6} polygonOffsetUnits={-6} depthWrite={false} />
       </mesh>
       {show && (
         <Html position={cardPosition} center distanceFactor={16} zIndexRange={[30, 0]} style={{ pointerEvents: active ? "auto" : "none" }}>

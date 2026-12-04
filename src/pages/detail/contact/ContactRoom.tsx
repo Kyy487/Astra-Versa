@@ -1,11 +1,43 @@
 import { Html } from "@react-three/drei";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { LandingTheme } from "../../landing/scene/theme";
 import { useLandingI18n } from "../../../i18n/useLandingI18n";
 import { ContactHotspot } from "./ContactHotspot";
 import { ContactLife } from "./ContactLife";
+
+function makeGroundTexture(base: string, accent: string, grain = 18) {
+  if (typeof document === "undefined") return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) {
+    const x = Math.random() * 256;
+    const y = Math.random() * 256;
+    const a = Math.random() * (grain / 255);
+    ctx.fillStyle = `rgba(${accent},${a.toFixed(3)})`;
+    ctx.fillRect(x, y, 1, 1);
+  }
+  for (let i = 0; i < 28; i++) {
+    ctx.strokeStyle = `rgba(255,255,255,${(Math.random() * 0.05).toFixed(3)})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(Math.random() * 256, Math.random() * 256);
+    ctx.lineTo(Math.random() * 256, Math.random() * 256);
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(6, 6);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
 
 const PALETTE: Record<LandingTheme, { floorA: string; floorB: string; wall: string; wallAccent: string; glass: string; frame: string; desk: string; accent: string; screen: string; panelA: string; panelB: string; badgeBg: string; badgeText: string; badgeBorder: string }> = {
   day: {
@@ -149,20 +181,30 @@ function ContactExterior({ theme }: { theme: LandingTheme }) {
   const ground = dark ? "#55675c" : "#8ca082";
   const ground2 = dark ? "#4d5f54" : "#819479";
   const path = dark ? "#59665f" : "#9ca9a2";
+  const groundTex = useMemo(() => {
+    const t = makeGroundTexture(ground, dark ? "255,255,255" : "45,55,45", dark ? 14 : 12);
+    if (t) t.repeat.set(3, 5);
+    return t;
+  }, [dark, ground]);
+  const groundTex2 = useMemo(() => {
+    const t = makeGroundTexture(ground2, dark ? "255,255,255" : "45,55,45", dark ? 14 : 12);
+    if (t) t.repeat.set(8, 3);
+    return t;
+  }, [dark, ground2]);
   return (
     <group>
       <mesh receiveShadow position={[0, -0.34, 0]}><boxGeometry args={[34, 0.3, 24]} /><meshStandardMaterial color={dark ? "#66786f" : "#9aa9a1"} roughness={0.96} /></mesh>
-      <mesh receiveShadow position={[0, -0.205, 0]}><boxGeometry args={[20.5, 0.03, 14.5]} /><meshStandardMaterial color={dark ? "#3f4c45" : "#7a877f"} roughness={0.9} /></mesh>
+      <mesh receiveShadow position={[0, -0.188, 0]}><boxGeometry args={[20.5, 0.03, 14.5]} /><meshStandardMaterial color={dark ? "#3f4c45" : "#7a877f"} roughness={0.9} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} /></mesh>
       {[[0, -7.0, 20.4, 0.18],[0,7.0,20.4,0.18],[-10.15,0,0.18,14.2],[10.15,0,0.18,14.2]].map(([x,z,w,d],i)=>(
-        <mesh key={`tape-${i}`} receiveShadow position={[x,-0.18,z]}><boxGeometry args={[w,0.02,d]} /><meshStandardMaterial color={i<2?"#d7b23a":"#c79f2c"} roughness={0.8} /></mesh>
+        <mesh key={`tape-${i}`} receiveShadow position={[x,-0.165,z]}><boxGeometry args={[w,0.02,d]} /><meshStandardMaterial color={i<2?"#d7b23a":"#c79f2c"} roughness={0.8} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} /></mesh>
       ))}
       {[[0, -7.15, 20.6, 0.12],[0,7.15,20.6,0.12],[-10.3,0,0.12,14.4],[10.3,0,0.12,14.4]].map(([x,z,w,d],i)=>(
-        <mesh key={`stripe-${i}`} position={[x,-0.175,z]}><boxGeometry args={[w,0.012,d]} /><meshStandardMaterial color="#394b43" roughness={0.9} /></mesh>
+        <mesh key={`stripe-${i}`} position={[x,-0.15,z]}><boxGeometry args={[w,0.012,d]} /><meshStandardMaterial color="#394b43" roughness={0.9} polygonOffset polygonOffsetFactor={-3} polygonOffsetUnits={-3} /></mesh>
       ))}
-      <mesh receiveShadow position={[-14.2, -0.2, -1.5]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[12, 20]} /><meshStandardMaterial color={ground} roughness={1} /></mesh>
-      <mesh receiveShadow position={[0, -0.2, -12.2]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[40, 10]} /><meshStandardMaterial color={ground2} roughness={1} /></mesh>
-      <mesh receiveShadow position={[-13.4, -0.19, -9.8]} rotation={[-Math.PI / 2, 0, 0.18]}><planeGeometry args={[7.5, 3]} /><meshStandardMaterial color={path} roughness={0.95} /></mesh>
-      <mesh receiveShadow position={[-12.6, -0.19, -4.2]} rotation={[-Math.PI / 2, 0, -0.08]}><planeGeometry args={[3.2, 5.2]} /><meshStandardMaterial color={dark ? "#66746c" : "#a8b4ad"} roughness={0.95} /></mesh>
+      <mesh receiveShadow position={[-14.2, -0.2, -1.5]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[12, 20]} /><meshStandardMaterial color={ground} map={groundTex} roughness={1} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} /></mesh>
+      <mesh receiveShadow position={[0, -0.192, -12.2]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[40, 10]} /><meshStandardMaterial color={ground2} map={groundTex2} roughness={1} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} /></mesh>
+      <mesh receiveShadow position={[-13.4, -0.184, -9.8]} rotation={[-Math.PI / 2, 0, 0.18]}><planeGeometry args={[7.5, 3]} /><meshStandardMaterial color={path} roughness={0.95} polygonOffset polygonOffsetFactor={-3} polygonOffsetUnits={-3} /></mesh>
+      <mesh receiveShadow position={[-12.6, -0.184, -4.2]} rotation={[-Math.PI / 2, 0, -0.08]}><planeGeometry args={[3.2, 5.2]} /><meshStandardMaterial color={dark ? "#66746c" : "#a8b4ad"} roughness={0.95} polygonOffset polygonOffsetFactor={-3} polygonOffsetUnits={-3} /></mesh>
       {[[-14.5,-8.2,1.0],[-16,-5.0,0.85],[-13.2,-13.0,1.15],[-8.8,-12.8,0.95],[5.8,-13.4,1.1]].map(([x,z,s],i)=>(
         <group key={`tree-${i}`} position={[x,-0.22,z]} scale={[s,s,s]}>
           <mesh castShadow position={[0,0.8,0]}><cylinderGeometry args={[0.12,0.16,1.6,6]} /><meshStandardMaterial color="#7a6244" flatShading /></mesh>
@@ -177,18 +219,88 @@ function ContactExterior({ theme }: { theme: LandingTheme }) {
       <group position={[-8.5, -0.16, 4.5]}>
         <mesh castShadow position={[0, 0.45, 0]}><boxGeometry args={[1.8, 0.9, 0.8]} /><meshStandardMaterial color={dark ? "#475569" : "#94a3b8"} /></mesh>
         <mesh position={[0, 0.92, 0]}><boxGeometry args={[1.9, 0.08, 0.9]} /><meshStandardMaterial color="#64748b" /></mesh>
+        <mesh castShadow position={[0, 0.45, 0.42]}><boxGeometry args={[1.5, 0.7, 0.04]} /><meshStandardMaterial color={dark ? "#334155" : "#64748b"} /></mesh>
       </group>
+
       <group position={[8.8, -0.16, 3.8]}>
         <mesh castShadow position={[0, 1.1, 0]}><cylinderGeometry args={[0.08, 0.1, 2.2, 8]} /><meshStandardMaterial color="#64748b" /></mesh>
         <mesh position={[0, 2.15, 0.25]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.22, 0.28, 0.18, 12]} /><meshStandardMaterial color="#94a3b8" /></mesh>
         <mesh position={[0, 2.15, 0.42]}><sphereGeometry args={[0.08, 10, 10]} /><meshStandardMaterial color="#fde68a" emissive="#fde68a" emissiveIntensity={dark ? 1.8 : 0.2} /></mesh>
         {dark && <pointLight position={[0, 2.0, 0.5]} intensity={0.9} distance={6} color="#fde68a" />}
       </group>
+
       <group position={[4.2, -0.18, 6.2]} rotation={[0, -0.2, 0]}>
         <mesh receiveShadow position={[0, 0.03, 0]}><boxGeometry args={[2.4, 0.06, 0.9]} /><meshStandardMaterial color={dark ? "#64748b" : "#b8c5b8"} /></mesh>
         <mesh castShadow position={[-0.9, 0.35, 0]}><boxGeometry args={[0.08, 0.7, 0.7]} /><meshStandardMaterial color="#475569" /></mesh>
         <mesh castShadow position={[0.9, 0.35, 0]}><boxGeometry args={[0.08, 0.7, 0.7]} /><meshStandardMaterial color="#475569" /></mesh>
+        <mesh castShadow position={[0, 0.7, 0]}><boxGeometry args={[2.3, 0.08, 0.75]} /><meshStandardMaterial color={dark ? "#64748b" : "#a8b5a8"} /></mesh>
+        <mesh castShadow position={[0, 0.88, -0.32]}><boxGeometry args={[2.2, 0.42, 0.08]} /><meshStandardMaterial color={dark ? "#475569" : "#94a3b8"} /></mesh>
       </group>
+
+      <group position={[-11.5, -0.18, 5.8]}>
+        <mesh castShadow position={[0, 1.0, 0]}><boxGeometry args={[0.12, 2.0, 0.12]} /><meshStandardMaterial color="#64748b" /></mesh>
+        <mesh castShadow position={[0.55, 1.85, 0]} rotation={[0, 0, Math.PI / 2]}><boxGeometry args={[0.08, 1.1, 0.08]} /><meshStandardMaterial color="#64748b" /></mesh>
+        <mesh position={[0.95, 1.72, 0]}><boxGeometry args={[0.6, 0.3, 0.02]} /><meshStandardMaterial color={dark ? "#1e293b" : "#334155"} /></mesh>
+        <mesh position={[0.95, 1.72, 0.015]}><planeGeometry args={[0.52, 0.22]} /><meshStandardMaterial color="#f8fafc" emissive="#e2e8f0" emissiveIntensity={dark ? 0.8 : 0.15} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} /></mesh>
+      </group>
+
+      <group position={[11.2, -0.18, 5.2]} rotation={[0, -0.35, 0]}>
+        <mesh castShadow position={[0, 0.2, 0]}><boxGeometry args={[0.35, 0.4, 0.35]} /><meshStandardMaterial color={dark ? "#475569" : "#94a3b8"} /></mesh>
+        <mesh castShadow position={[0, 0.55, 0]}><coneGeometry args={[0.28, 0.35, 4]} /><meshStandardMaterial color={dark ? "#64748b" : "#cbd5e1"} /></mesh>
+      </group>
+      <group position={[12.2, -0.18, 4.6]} rotation={[0, 0.2, 0]}>
+        <mesh castShadow position={[0, 0.17, 0]}><boxGeometry args={[0.3, 0.34, 0.3]} /><meshStandardMaterial color={dark ? "#475569" : "#94a3b8"} /></mesh>
+        <mesh castShadow position={[0, 0.46, 0]}><coneGeometry args={[0.24, 0.3, 4]} /><meshStandardMaterial color={dark ? "#64748b" : "#cbd5e1"} /></mesh>
+      </group>
+
+      <group position={[-5.5, -0.18, 7.0]}>
+        <mesh castShadow position={[0, 0.18, 0]}><cylinderGeometry args={[0.26, 0.22, 0.36, 12]} /><meshStandardMaterial color={dark ? "#475569" : "#9ca3af"} roughness={0.9} /></mesh>
+        <mesh castShadow position={[0, 0.5, 0]}><sphereGeometry args={[0.22, 10, 10]} /><meshStandardMaterial color={dark ? "#6b8f63" : "#7cb342"} roughness={0.95} /></mesh>
+      </group>
+      <group position={[-4.6, -0.18, 7.3]}>
+        <mesh castShadow position={[0, 0.15, 0]}><cylinderGeometry args={[0.22, 0.18, 0.3, 12]} /><meshStandardMaterial color={dark ? "#475569" : "#9ca3af"} roughness={0.9} /></mesh>
+        <mesh castShadow position={[0, 0.42, 0]}><sphereGeometry args={[0.18, 10, 10]} /><meshStandardMaterial color={dark ? "#5f8f58" : "#689f38"} roughness={0.95} /></mesh>
+      </group>
+
+      <mesh receiveShadow position={[0, -0.165, 5.9]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[3.6, 1.8]} /><meshStandardMaterial color={dark ? "#64748b" : "#b0bdb0"} roughness={0.95} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} /></mesh>
+
+      <group position={[9.8, -0.18, -2.5]}>
+        <mesh castShadow position={[0, 0.35, 0]}><cylinderGeometry args={[0.22, 0.24, 0.7, 10]} /><meshStandardMaterial color={dark ? "#475569" : "#6b7280"} roughness={0.85} /></mesh>
+        <mesh position={[0, 0.72, 0]}><cylinderGeometry args={[0.24, 0.22, 0.04, 10]} /><meshStandardMaterial color={dark ? "#64748b" : "#9ca3af"} /></mesh>
+      </group>
+
+      <group position={[-10.8, -0.18, -4.5]} rotation={[0, 0.5, 0]}>
+        <mesh castShadow position={[0, 0.05, 0]}><boxGeometry args={[1.4, 0.1, 0.5]} /><meshStandardMaterial color={dark ? "#4b5563" : "#78716c"} roughness={0.9} /></mesh>
+        <mesh castShadow position={[0, 0.45, 0]}><boxGeometry args={[0.08, 0.8, 0.4]} /><meshStandardMaterial color={dark ? "#374151" : "#57534e"} /></mesh>
+        <mesh castShadow position={[0, 0.85, 0.12]} rotation={[-0.25, 0, 0]}><boxGeometry args={[1.2, 0.08, 0.35]} /><meshStandardMaterial color={dark ? "#4b5563" : "#78716c"} /></mesh>
+      </group>
+
+      {[-14.5, -12.5, -10.5].map((z, i) => (
+        <mesh key={`step-${i}`} receiveShadow position={[-13.8, -0.18, z]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.38, 10]} />
+          <meshStandardMaterial color={dark ? "#6b7280" : "#c4b5a0"} roughness={0.95} polygonOffset polygonOffsetFactor={-3} polygonOffsetUnits={-3} />
+        </mesh>
+      ))}
+
+      <mesh receiveShadow position={[6.5, -0.16, 0.8]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.28, 0.34, 20]} />
+        <meshStandardMaterial color={dark ? "#475569" : "#6b7280"} roughness={0.85} metalness={0.2} polygonOffset polygonOffsetFactor={-3} polygonOffsetUnits={-3} />
+      </mesh>
+      <mesh receiveShadow position={[6.5, -0.16, 0.8]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.28, 20]} />
+        <meshStandardMaterial color={dark ? "#374151" : "#78716c"} roughness={0.9} polygonOffset polygonOffsetFactor={-3} polygonOffsetUnits={-3} />
+      </mesh>
+
+      {[[-15.2, -9.5, 0.12, 0.4], [-12.4, -11.2, 0.1, 1.1], [-9.5, -13.6, 0.11, 2.0], [7.2, -12.8, 0.09, 0.8]].map(([x, z, s, r], i) => (
+        <mesh key={`peb-${i}`} receiveShadow position={[x, -0.17, z]} rotation={[-Math.PI / 2, r, 0]}>
+          <circleGeometry args={[s * 3.2, 7]} />
+          <meshStandardMaterial color={i % 2 ? "#9ca3af" : "#78716c"} roughness={1} polygonOffset polygonOffsetFactor={-3} polygonOffsetUnits={-3} />
+        </mesh>
+      ))}
+      <mesh receiveShadow position={[-3.5, -0.164, 6.8]} rotation={[-Math.PI / 2, 0, 0.3]}>
+        <planeGeometry args={[1.8, 0.08]} />
+        <meshStandardMaterial color={dark ? "#475569" : "#94a3b8"} roughness={0.9} polygonOffset polygonOffsetFactor={-3} polygonOffsetUnits={-3} />
+      </mesh>
       <mesh position={[0, 1.5, -17]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[48, 12]} /><meshBasicMaterial color={dark ? "#274763" : "#c6d1c8"} transparent opacity={dark ? 0.3 : 0.45} /></mesh>
     </group>
   );
@@ -206,16 +318,16 @@ export function ContactRoom({ theme, paused, reducedMotion, hoveredId, activeId,
   return (
     <group position={[0, -0.05, 0]}>
       <ContactExterior theme={theme} />
-      <mesh receiveShadow position={[0, -0.06, 0]}><boxGeometry args={[14.8, 0.12, 10.6]} /><meshStandardMaterial color={p.wallAccent} roughness={0.88} /></mesh>
+      <mesh receiveShadow position={[0, -0.06, 0]}><boxGeometry args={[14.8, 0.12, 10.6]} /><meshStandardMaterial color={p.wallAccent} roughness={0.88} polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} /></mesh>
       {(() => {
         const tiles: [number, number, number, string][] = [];
         const size = 1.1; const gap = 0.06; const cols = 12; const rows = 8;
         const sx = -((cols - 1) * (size + gap)) / 2; const sz = -((rows - 1) * (size + gap)) / 2;
-        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) tiles.push([sx + c * (size + gap), 0.012, sz + r * (size + gap), (r + c) % 4 === 0 ? p.floorB : p.floorA]);
-        return tiles.map((t, i) => <mesh key={`tile-${i}`} receiveShadow position={[t[0], t[1], t[2]]}><boxGeometry args={[size, 0.03, size]} /><meshStandardMaterial color={t[3]} roughness={0.72} /></mesh>);
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) tiles.push([sx + c * (size + gap), 0.025, sz + r * (size + gap), (r + c) % 4 === 0 ? p.floorB : p.floorA]);
+        return tiles.map((t, i) => <mesh key={`tile-${i}`} receiveShadow position={[t[0], t[1], t[2]]}><boxGeometry args={[size, 0.03, size]} /><meshStandardMaterial color={t[3]} roughness={0.72} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} /></mesh>);
       })()}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-0.55, 0.032, 1.3]}><planeGeometry args={[0.22, 6.4]} /><meshStandardMaterial color={p.accent} emissive={p.accent} emissiveIntensity={dark ? 0.22 : 0.08} /></mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-0.3, 0.032, 1.3]}><planeGeometry args={[0.12, 6.4]} /><meshStandardMaterial color="#374151" /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-0.55, 0.055, 1.3]}><planeGeometry args={[0.22, 6.4]} /><meshStandardMaterial color={p.accent} emissive={p.accent} emissiveIntensity={dark ? 0.22 : 0.08} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-4} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-0.3, 0.055, 1.3]}><planeGeometry args={[0.12, 6.4]} /><meshStandardMaterial color="#374151" polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-4} /></mesh>
 
       <mesh position={[0, 2.25, -4.95]} castShadow receiveShadow><boxGeometry args={[14.6, 4.5, 0.38]} /><meshStandardMaterial color={p.wall} roughness={0.84} /></mesh>
 
@@ -304,8 +416,105 @@ export function ContactRoom({ theme, paused, reducedMotion, hoveredId, activeId,
         <mesh castShadow position={[0, 0.22, 0]}><boxGeometry args={[0.9, 0.44, 0.45]} /><meshStandardMaterial color={p.frame} /></mesh>
         <mesh position={[0, 0.46, 0]}><boxGeometry args={[0.82, 0.04, 0.38]} /><meshStandardMaterial color="#cbd5e1" /></mesh>
       </group>
-      <mesh position={[0.35, 0.04, -2.2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[2.8, 1.6]} /><meshStandardMaterial color={dark ? "#334155" : "#cbd5e1"} roughness={0.95} />
+      <mesh position={[0.35, 0.055, -2.2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[2.8, 1.6]} /><meshStandardMaterial color={dark ? "#334155" : "#cbd5e1"} roughness={0.95} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-4} />
       </mesh>
+
+      {/* Interior details */}
+      <group>
+        {[[-3.5, 0.14, -4.74], [0, 0.14, -4.74], [3.5, 0.14, -4.74]].map(([x, y, z], i) => (
+          <mesh key={`baseboard-${i}`} position={[x, y, z]} receiveShadow>
+            <boxGeometry args={[4.8, 0.16, 0.06]} />
+            <meshStandardMaterial color={dark ? "#475569" : "#cfd8cf"} roughness={0.7} />
+          </mesh>
+        ))}
+        <mesh position={[7.0, 0.14, 0.2]} receiveShadow><boxGeometry args={[0.06, 0.16, 9.6]} /><meshStandardMaterial color={dark ? "#475569" : "#cfd8cf"} roughness={0.7} /></mesh>
+
+        <group position={[-6.2, 2.9, -4.72]}>
+          <mesh castShadow><boxGeometry args={[1.5, 0.95, 0.34]} /><meshStandardMaterial color={dark ? "#e2e8f0" : "#f8fafc"} roughness={0.45} /></mesh>
+          <mesh position={[0, -0.18, 0.18]}><boxGeometry args={[1.25, 0.08, 0.04]} /><meshStandardMaterial color={dark ? "#94a3b8" : "#cbd5e1"} /></mesh>
+          <mesh position={[0.52, 0.2, 0.18]}><circleGeometry args={[0.03, 12]} /><meshBasicMaterial color="#22c55e" /></mesh>
+        </group>
+
+        <group position={[5.5, 2.35, -4.72]}>
+          <mesh castShadow><boxGeometry args={[2.2, 1.35, 0.06]} /><meshStandardMaterial color="#f8fafc" roughness={0.85} /></mesh>
+          <mesh position={[0, 0, 0.035]}><boxGeometry args={[2.05, 1.2, 0.01]} /><meshStandardMaterial color="#ffffff" /></mesh>
+          {[[-0.55, 0.2], [0.2, -0.1], [0.65, 0.35]].map(([x, y], i) => (
+            <mesh key={`note-${i}`} position={[x, y, 0.045]}>
+              <planeGeometry args={[0.28, 0.28]} />
+              <meshStandardMaterial color={i === 0 ? "#fde68a" : i === 1 ? "#bfdbfe" : "#bbf7d0"} />
+            </mesh>
+          ))}
+        </group>
+
+        <group position={[2.2, 0.8, -0.2]}>
+          <mesh castShadow position={[0, 0.012, 0]}><boxGeometry args={[0.42, 0.024, 0.3]} /><meshStandardMaterial color={dark ? "#1e293b" : "#334155"} roughness={0.6} /></mesh>
+          {[-0.12, -0.04, 0.04, 0.12].map((x, i) => (
+            <mesh key={`key-${i}`} position={[x, 0.03, -0.02]}><boxGeometry args={[0.06, 0.012, 0.18]} /><meshStandardMaterial color={dark ? "#475569" : "#94a3b8"} /></mesh>
+          ))}
+          <mesh castShadow position={[0.32, 0.012, 0.04]}><boxGeometry args={[0.07, 0.022, 0.11]} /><meshStandardMaterial color={dark ? "#e2e8f0" : "#f1f5f9"} /></mesh>
+          <mesh castShadow position={[-0.38, 0.05, 0.08]}><cylinderGeometry args={[0.045, 0.04, 0.1, 12]} /><meshStandardMaterial color="#f8fafc" roughness={0.35} /></mesh>
+          <mesh position={[-0.38, 0.102, 0.08]}><cylinderGeometry args={[0.038, 0.038, 0.01, 12]} /><meshStandardMaterial color="#78350f" roughness={0.8} /></mesh>
+        </group>
+
+        <group position={[-5.0, 0.8, 1.3]}>
+          <mesh castShadow position={[0, 0.012, 0]}><boxGeometry args={[0.42, 0.024, 0.3]} /><meshStandardMaterial color={dark ? "#1e293b" : "#334155"} roughness={0.6} /></mesh>
+          <mesh castShadow position={[0.3, 0.012, 0.05]}><boxGeometry args={[0.07, 0.022, 0.11]} /><meshStandardMaterial color={dark ? "#e2e8f0" : "#f1f5f9"} /></mesh>
+          <mesh castShadow position={[-0.34, 0.035, 0.02]} rotation={[0, 0.2, 0]}><boxGeometry args={[0.16, 0.015, 0.22]} /><meshStandardMaterial color="#fefce8" /></mesh>
+        </group>
+
+        <group position={[-6.7, 0.02, 2.8]}>
+          <mesh castShadow position={[0, 0.55, 0]}><boxGeometry args={[0.9, 1.1, 0.38]} /><meshStandardMaterial color={dark ? "#334155" : "#94a3b8"} roughness={0.75} /></mesh>
+          {[0.2, 0.55, 0.9].map((y, i) => (
+            <mesh key={`shelf-${i}`} position={[0, y, 0.01]}><boxGeometry args={[0.82, 0.025, 0.34]} /><meshStandardMaterial color={dark ? "#475569" : "#cbd5e1"} /></mesh>
+          ))}
+          <mesh castShadow position={[-0.18, 0.34, 0.03]}><boxGeometry args={[0.22, 0.24, 0.16]} /><meshStandardMaterial color="#2563eb" /></mesh>
+          <mesh castShadow position={[0.12, 0.34, 0.02]}><boxGeometry args={[0.18, 0.2, 0.14]} /><meshStandardMaterial color="#f59e0b" /></mesh>
+          <mesh castShadow position={[-0.1, 0.69, 0.02]}><boxGeometry args={[0.32, 0.22, 0.18]} /><meshStandardMaterial color="#e2e8f0" /></mesh>
+        </group>
+
+        <group position={[6.5, 0.02, 3.9]}>
+          <mesh castShadow position={[0, 0.28, 0]}><cylinderGeometry args={[0.24, 0.18, 0.56, 14]} /><meshStandardMaterial color={dark ? "#475569" : "#d1d5db"} roughness={0.85} /></mesh>
+          <mesh castShadow position={[0, 0.72, 0]}><sphereGeometry args={[0.34, 12, 10]} /><meshStandardMaterial color={dark ? "#4d7c5a" : "#65a30d"} roughness={0.95} /></mesh>
+          <mesh castShadow position={[0.12, 0.86, 0.06]}><sphereGeometry args={[0.2, 10, 10]} /><meshStandardMaterial color={dark ? "#5f946d" : "#84cc16"} roughness={0.95} /></mesh>
+        </group>
+
+        <group position={[-2.4, 0, -4.72]}>
+          <mesh castShadow position={[0, 1.05, 0]}><boxGeometry args={[1.05, 2.1, 0.08]} /><meshStandardMaterial color={dark ? "#475569" : "#94a3b8"} roughness={0.6} /></mesh>
+          <mesh position={[0.38, 1.0, 0.06]}><sphereGeometry args={[0.035, 10, 10]} /><meshStandardMaterial color="#fbbf24" metalness={0.5} roughness={0.3} /></mesh>
+          <mesh position={[0, 1.05, 0.045]}><planeGeometry args={[0.85, 1.9]} /><meshStandardMaterial color={dark ? "#64748b" : "#cbd5e1"} /></mesh>
+        </group>
+
+        <group position={[-1.2, 0.02, 4.35]}>
+          <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.055, 0]}><planeGeometry args={[1.6, 0.9]} /><meshStandardMaterial color={dark ? "#475569" : "#94a3b8"} roughness={0.95} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-4} /></mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.058, 0]}><planeGeometry args={[1.4, 0.72]} /><meshStandardMaterial color={dark ? "#334155" : "#64748b"} roughness={0.9} polygonOffset polygonOffsetFactor={-5} polygonOffsetUnits={-5} /></mesh>
+        </group>
+
+        <group position={[6.5, 0, -4.2]}>
+          <mesh castShadow position={[0, 0.55, 0]}><boxGeometry args={[0.42, 1.1, 0.38]} /><meshStandardMaterial color={dark ? "#e2e8f0" : "#f1f5f9"} roughness={0.35} /></mesh>
+          <mesh position={[0, 0.72, 0.2]}><boxGeometry args={[0.28, 0.32, 0.02]} /><meshStandardMaterial color="#bfdbfe" emissive="#93c5fd" emissiveIntensity={dark ? 0.5 : 0.15} /></mesh>
+          <mesh position={[0, 0.32, 0.2]}><boxGeometry args={[0.1, 0.03, 0.02]} /><meshStandardMaterial color="#64748b" /></mesh>
+        </group>
+
+        <group position={[6.85, 0, 2.2]}>
+          <mesh castShadow position={[0, 0.3, 0]}><cylinderGeometry args={[0.09, 0.11, 0.6, 12]} /><meshStandardMaterial color="#dc2626" roughness={0.45} /></mesh>
+          <mesh castShadow position={[0, 0.62, 0]}><boxGeometry args={[0.08, 0.12, 0.04]} /><meshStandardMaterial color="#1f2937" /></mesh>
+          <mesh position={[0, 0.35, 0.095]}><planeGeometry args={[0.08, 0.2]} /><meshBasicMaterial color="#ffffff" /></mesh>
+        </group>
+
+        {[-2.5, 1.5, 4.5].map((x, i) => (
+          <group key={`vent-${i}`} position={[x, 4.45, -0.5]}>
+            <mesh><boxGeometry args={[0.9, 0.04, 0.5]} /><meshStandardMaterial color={dark ? "#94a3b8" : "#e2e8f0"} /></mesh>
+            {[-0.18, -0.06, 0.06, 0.18].map((vz, j) => (
+              <mesh key={j} position={[0, -0.025, vz]}><boxGeometry args={[0.75, 0.008, 0.04]} /><meshStandardMaterial color={dark ? "#64748b" : "#cbd5e1"} /></mesh>
+            ))}
+          </group>
+        ))}
+
+        <group position={[-3.9, 3.95, -4.75]}>
+          <mesh><boxGeometry args={[0.22, 0.12, 0.04]} /><meshStandardMaterial color="#f8fafc" /></mesh>
+          <mesh position={[0, -0.03, 0.025]}><boxGeometry args={[0.06, 0.02, 0.01]} /><meshStandardMaterial color="#94a3b8" /></mesh>
+        </group>
+      </group>
 
       {hotspot("screen", [0.35, 2.35, -4.72], [0.2, 4.45, -3.6], [7.6, 3.0, 0.8])}
       <Badge id="badge-signal" theme={theme} reducedMotion={reducedMotion} position={[-4.8, 4.25, -2.5]} icon="signal" label="Signal" detail="Jaringan lab aktif dan terkoneksi." hoveredId={hoveredId} activeId={activeId} onHover={onHover} onSelect={onSelect} />

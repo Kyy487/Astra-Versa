@@ -130,6 +130,8 @@ export function ContactScene({ paused, reducedMotion, theme, label = "Kontak", c
           shadow-camera-right={12}
           shadow-camera-top={10}
           shadow-camera-bottom={-10}
+          shadow-bias={-0.0005}
+          shadow-normalBias={0.02}
         />
         <directionalLight position={preset.fill.position} intensity={preset.fill.intensity} color={preset.fill.color} />
         <SkyObjects theme={theme} paused={paused} reducedMotion={reducedMotion} />

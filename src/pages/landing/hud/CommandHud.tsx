@@ -137,31 +137,31 @@ export function CommandHud({
         <section className="lp3d-mode-panel lp3d-contact-panel lp3d-contact-panel--top" aria-label={copy.contact.label}>
           <header className="lp3d-panel-head"><span>{copy.contact.eyebrow}</span></header>
           <a className="lp3d-contact-wa" href={CONTACT_CONTENT.whatsappUrl} target="_blank" rel="noreferrer">
-            <Icon name="whatsapp" size={18} />
+            <Icon name="whatsapp" size={14} />
             <span>{copy.contact.ctaWhatsapp}</span>
           </a>
           {infoOpen && (
             <>
               <div className="lp3d-contact-grid">
                 <a className="lp3d-contact-card" href={CONTACT_CONTENT.instagramUrl} target="_blank" rel="noreferrer">
-                  <span className="lp3d-contact-card-icon"><Icon name="instagram" size={18} /></span>
+                  <span className="lp3d-contact-card-icon"><Icon name="instagram" size={14} /></span>
                   <span className="lp3d-contact-card-label">{copy.contact.links.instagram}</span>
                 </a>
                 <a className="lp3d-contact-card" href={CONTACT_CONTENT.websiteUrl} target="_blank" rel="noreferrer">
-                  <span className="lp3d-contact-card-icon"><Icon name="globe" size={18} /></span>
+                  <span className="lp3d-contact-card-icon"><Icon name="globe" size={14} /></span>
                   <span className="lp3d-contact-card-label">{copy.contact.links.website}</span>
                 </a>
                 <a className="lp3d-contact-card" href={CONTACT_CONTENT.githubUrl} target="_blank" rel="noreferrer">
-                  <span className="lp3d-contact-card-icon"><Icon name="github" size={18} /></span>
+                  <span className="lp3d-contact-card-icon"><Icon name="github" size={14} /></span>
                   <span className="lp3d-contact-card-label">{copy.contact.links.github}</span>
                 </a>
                 <a className="lp3d-contact-card" href={`mailto:${CONTACT_CONTENT.email}`}>
-                  <span className="lp3d-contact-card-icon"><Icon name="mail" size={18} /></span>
+                  <span className="lp3d-contact-card-icon"><Icon name="mail" size={14} /></span>
                   <span className="lp3d-contact-card-label">{copy.contact.links.email}</span>
                 </a>
               </div>
               <div className="lp3d-contact-location">
-                <span className="lp3d-contact-location-icon"><Icon name="mapPin" size={16} /></span>
+                <span className="lp3d-contact-location-icon"><Icon name="mapPin" size={13} /></span>
                 <p className="lp3d-contact-address">{copy.contact.address}</p>
               </div>
             </>
