@@ -125,6 +125,10 @@ export interface LandingDictionary {
       themeDay: string;
       themeSunset: string;
       themeNight: string;
+      zoomIn: string;
+      zoomOut: string;
+      resetView: string;
+      panHint: string;
     };
     sidebar: {
       label: string;

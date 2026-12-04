@@ -4,6 +4,7 @@ import type { LandingTheme } from "../../landing/scene/theme";
 import { AssemblyBay } from "./AssemblyBay";
 import { DeveloperBay } from "./DeveloperBay";
 import { FabricationCorner } from "./FabricationCorner";
+import { LabCameraInteractions } from "./LabCameraInteractions";
 import { LabCameraRig } from "./LabCameraRig";
 import { LabExterior } from "./LabExterior";
 import { LabRoom } from "./LabRoom";
@@ -11,6 +12,7 @@ import { LAB_THEMES, type LabThemePreset } from "./labTheme";
 import { Technician } from "./Technician";
 import { Workbench } from "./Workbench";
 import { WorkshopDrone } from "./WorkshopDrone";
+import type { LabCameraRef } from "./useLabCamera";
 
 type LabSceneProps = {
   selected: WorkshopMember | null;
@@ -20,6 +22,7 @@ type LabSceneProps = {
   theme: LandingTheme;
   hint: string;
   detailBadge: string;
+  cameraDesired: LabCameraRef;
   onHover: (id: string | null) => void;
   onSelect: (member: WorkshopMember) => void;
 };
@@ -51,6 +54,7 @@ export function LabScene({
   theme,
   hint,
   detailBadge,
+  cameraDesired,
   onHover,
   onSelect,
 }: LabSceneProps) {
@@ -85,7 +89,8 @@ export function LabScene({
           color={preset.fill.color}
         />
         <LabCeilingLights preset={preset} />
-        <LabCameraRig selected={selected} paused={paused} reducedMotion={reducedMotion} />
+        <LabCameraRig selected={selected} reducedMotion={reducedMotion} desired={cameraDesired} />
+        <LabCameraInteractions desired={cameraDesired} enabled={!paused} />
         <LabExterior horizon={preset.horizon} />
         <LabRoom paused={paused} reducedMotion={reducedMotion} />
         <AssemblyBay paused={paused} reducedMotion={reducedMotion} />

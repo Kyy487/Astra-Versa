@@ -7,6 +7,7 @@ import type { Obstacle } from "../shared/obstacles";
 import { pushOutOfObstacles } from "../shared/obstacles";
 import { terrainSurfaceHeight, terrainSurfaceMax } from "../shared/terrainMath";
 import type { CallTarget, WorkerData } from "../shared/workersData";
+import { shouldIgnoreSceneClick } from "../core/interactionState";
 
 type WorkerProps = {
   worker: WorkerData;
@@ -382,6 +383,7 @@ export function Worker({
             ? undefined
             : (event) => {
                 event.stopPropagation();
+                if (shouldIgnoreSceneClick()) return;
                 const position: [number, number] = [
                   root.current?.position.x ?? x,
                   root.current?.position.z ?? z,

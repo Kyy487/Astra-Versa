@@ -105,6 +105,10 @@ export const en: LandingDictionary = {
       themeDay: "Morning",
       themeSunset: "Afternoon",
       themeNight: "Night",
+      zoomIn: "Zoom in",
+      zoomOut: "Zoom out",
+      resetView: "Reset view",
+      panHint: "Drag to move · Pinch or scroll to zoom",
     },
     sidebar: {
       label: "Command center mode navigation",

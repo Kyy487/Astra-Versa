@@ -2,6 +2,8 @@ import { Suspense, lazy, useState } from "react";
 import type { LandingDictionary } from "../../i18n/types";
 import { CanvasErrorBoundary } from "./scene/core/CanvasErrorBoundary";
 import { SceneFallback } from "./scene/core/SceneFallback";
+import { CameraZoomControls } from "./hud/CameraZoomControls";
+import { useContactCamera } from "../detail/contact/useContactCamera";
 import type { LandingTheme } from "./scene/theme";
 
 const LazyContactScene = lazy(() =>
@@ -14,6 +16,7 @@ type LandingContactScreenProps = {
   reducedMotion: boolean;
   theme: LandingTheme;
   copy: LandingDictionary["scene"]["contact"];
+  cameraCopy: LandingDictionary["scene"]["hud"];
 };
 
 export function LandingContactScreen({
@@ -22,9 +25,11 @@ export function LandingContactScreen({
   reducedMotion,
   theme,
   copy,
+  cameraCopy,
 }: LandingContactScreenProps) {
   const [canvasFailed, setCanvasFailed] = useState(false);
   const fallbackLabel = copy.label;
+  const { desired, zoomIn, zoomOut, resetView } = useContactCamera();
 
   return (
     <div
@@ -38,13 +43,29 @@ export function LandingContactScreen({
         {canRender3d && !canvasFailed ? (
           <CanvasErrorBoundary fallback={<SceneFallback label={fallbackLabel} />} onError={() => setCanvasFailed(true)}>
             <Suspense fallback={<SceneFallback label={fallbackLabel} />}>
-              <LazyContactScene paused={paused} reducedMotion={reducedMotion} theme={theme} label={fallbackLabel} />
+              <LazyContactScene
+                paused={paused}
+                reducedMotion={reducedMotion}
+                theme={theme}
+                label={fallbackLabel}
+                cameraDesired={desired}
+              />
             </Suspense>
           </CanvasErrorBoundary>
         ) : (
           <SceneFallback label={fallbackLabel} />
         )}
       </div>
+
+      {canRender3d && !canvasFailed ? (
+        <CameraZoomControls
+          onZoomIn={zoomIn}
+          onZoomOut={zoomOut}
+          onReset={resetView}
+          copy={cameraCopy}
+          placement="bottom"
+        />
+      ) : null}
     </div>
   );
 }

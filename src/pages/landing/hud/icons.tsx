@@ -33,7 +33,10 @@ export type IconName =
   | "lead"
   | "monitor"
   | "diagnostic"
-  | "calibration";
+  | "calibration"
+  | "plus"
+  | "minus"
+  | "reset";
 
 export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
   const common = {
@@ -261,6 +264,21 @@ export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
   if (name === "calibration") {
     return (
       <svg {...common}><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="2.5" /><path d="M12 4v2M12 18v2M4 12h2M18 12h2" /></svg>
+    );
+  }
+  if (name === "plus") {
+    return (
+      <svg {...common}><path d="M12 5v14M5 12h14" /></svg>
+    );
+  }
+  if (name === "minus") {
+    return (
+      <svg {...common}><path d="M5 12h14" /></svg>
+    );
+  }
+  if (name === "reset") {
+    return (
+      <svg {...common}><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></svg>
     );
   }
   return (

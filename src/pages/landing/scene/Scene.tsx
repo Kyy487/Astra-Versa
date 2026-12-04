@@ -1,10 +1,11 @@
-﻿import { useRef } from "react";
+﻿import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import type { MutableRefObject } from "react";
 import type { LandingCameraRef } from "../../../hooks/useLandingCamera";
 import { cameraTargetForWorld } from "../../../hooks/useLandingCamera";
 import { Atmosphere } from "./shared/Atmosphere";
 import { CameraRig } from "./core/CameraRig";
+import { LandingCameraInteractions } from "./core/LandingCameraInteractions";
 import { TransitionDrone } from "./entities/Drone";
 import { SkyBackdrop } from "./shared/SkyBackdrop";
 import { LANDING_THEMES, type LandingTheme, type LandingThemePreset } from "./theme";
@@ -31,6 +32,7 @@ type SceneProps = {
   reducedMotion: boolean;
   theme: LandingTheme;
   cameraDesired: LandingCameraRef;
+  cameraInteractive: boolean;
   workers: WorkerData[];
   selectedWorkerId: string | null;
   hoveredWorkerId: string | null;
@@ -100,6 +102,7 @@ export function Scene({
   reducedMotion,
   theme,
   cameraDesired,
+  cameraInteractive,
   workers,
   selectedWorkerId,
   hoveredWorkerId,
@@ -110,6 +113,11 @@ export function Scene({
   const preset = LANDING_THEMES[theme];
   const target = useRef<readonly [number, number]>(cameraTargetForWorld(activeWorld));
   target.current = cameraTargetForWorld(activeWorld);
+
+  useEffect(() => {
+    cameraDesired.current.panX = 0;
+    cameraDesired.current.panZ = 0;
+  }, [activeWorld, cameraDesired]);
   const overviewPos = useRef<[number, number, number]>(OVERVIEW_START);
   const missionPos = useRef<[number, number, number]>(MISSION_START);
   const fromPos = transitionFrom === "overview" ? overviewPos.current : missionPos.current;
@@ -123,6 +131,7 @@ export function Scene({
       <SceneLighting preset={preset} />
       <SkyBackdrop paused={paused} reducedMotion={reducedMotion} preset={preset} />
       <CameraRig desired={cameraDesired} target={target} reducedMotion={reducedMotion} />
+      <LandingCameraInteractions desired={cameraDesired} enabled={cameraInteractive} />
       <TransitionController
         phase={transitionPhase}
         progressRef={transitionProgress}

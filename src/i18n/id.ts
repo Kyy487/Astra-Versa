@@ -105,6 +105,10 @@ export const id: LandingDictionary = {
       themeDay: "Pagi",
       themeSunset: "Sore",
       themeNight: "Malam",
+      zoomIn: "Perbesar",
+      zoomOut: "Perkecil",
+      resetView: "Reset tampilan",
+      panHint: "Geser untuk pindah · Cubit atau scroll untuk zoom",
     },
     sidebar: {
       label: "Navigasi mode command center",

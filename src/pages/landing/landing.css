@@ -50,9 +50,11 @@ html:has(.lp3d) #root { min-height: 100%; height: auto; margin: 0; }
 .lp3d-stage canvas {
   display: block;
   outline: none;
-  touch-action: pan-y;
+  touch-action: none;
+  cursor: grab;
   filter: saturate(1.04) contrast(1.03) brightness(0.98);
 }
+.lp3d-stage canvas:active { cursor: grabbing; }
 .lp3d--sunset .lp3d-stage canvas { filter: saturate(1.05) contrast(1.03) brightness(0.98); }
 .lp3d--night .lp3d-stage canvas { filter: saturate(0.96) contrast(1.05) brightness(0.94); }
 .lp3d--sunset { --lp-bg: #f2c89a; }
@@ -1059,3 +1061,91 @@ html:has(.lp3d) #root { min-height: 100%; height: auto; margin: 0; }
   .lp3d-contact-card { padding: 10px; }
   .lp3d-contact-card-label { font-size: 12px; }
 }
+
+/* Camera zoom / pan controls */
+.lp3d-camera-zoom {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  pointer-events: auto;
+}
+.lp3d-camera-zoom--bottom {
+  top: auto;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: none;
+}
+.lp3d-camera-zoom button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 13px;
+  border: 1px solid rgba(22, 43, 35, 0.18);
+  background: rgba(248, 252, 246, 0.92);
+  color: #162b23;
+  box-shadow: 0 10px 24px rgba(16, 32, 26, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+.lp3d-camera-zoom button:hover { background: #ffffff; border-color: rgba(47, 158, 94, 0.45); }
+.lp3d-camera-zoom button:active { transform: scale(0.94); }
+.lp3d-camera-zoom button:focus-visible { outline: 2px solid #2f9e5e; outline-offset: 2px; }
+.lp3d-camera-zoom-reset { color: #4f6b60; }
+.lp3d--sunset .lp3d-camera-zoom button {
+  border-color: rgba(70, 44, 22, 0.2);
+  background: rgba(255, 248, 238, 0.92);
+  color: #402a17;
+}
+.lp3d--night .lp3d-camera-zoom button {
+  border-color: rgba(148, 163, 184, 0.28);
+  background: rgba(15, 26, 34, 0.86);
+  color: #e7edf3;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+}
+.lp3d--night .lp3d-camera-zoom-reset { color: #9fb4c2; }
+.lp3d-camera-zoom-hint { display: none; }
+
+@media (pointer: coarse) {
+  .lp3d-camera-zoom-hint {
+    display: block;
+    position: absolute;
+    right: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: max-content;
+    max-width: 190px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: rgba(12, 20, 30, 0.78);
+    border: 1px solid rgba(203, 213, 225, 0.24);
+    color: #e7edf3;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    text-align: right;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    pointer-events: none;
+    animation: lp3d-camera-zoom-hint 8s ease forwards;
+  }
+}
+@keyframes lp3d-camera-zoom-hint {
+  0%, 62% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+@media (max-width: 560px) {
+  .lp3d-camera-zoom { right: max(8px, env(safe-area-inset-right)); gap: 6px; }
+  .lp3d-camera-zoom button { width: 42px; height: 42px; border-radius: 12px; }
+  .lp3d-camera-zoom-hint { display: none; }
+}
+.lp3d-lab-screen canvas,
+.lp3d-contact-screen canvas { touch-action: none; }

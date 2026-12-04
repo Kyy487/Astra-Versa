@@ -2,6 +2,7 @@ import { Html } from "@react-three/drei";
 import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { shouldIgnoreSceneClick } from "../../landing/scene/core/interactionState";
 
 type Props = {
   id: string;
@@ -38,7 +39,7 @@ export function ContactHotspot({ id, label, detail, position, cardPosition, size
       <mesh
         onPointerOver={(e) => { e.stopPropagation(); onHover(id); document.body.style.cursor = "pointer"; }}
         onPointerOut={(e) => { e.stopPropagation(); onHover(null); document.body.style.cursor = "auto"; }}
-        onClick={(e) => { e.stopPropagation(); onSelect(id); }}
+        onClick={(e) => { e.stopPropagation(); if (shouldIgnoreSceneClick()) return; onSelect(id); }}
       >
         <boxGeometry args={size} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />

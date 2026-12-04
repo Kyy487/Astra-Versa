@@ -208,6 +208,7 @@ export function LandingPage() {
                 reducedMotion={reducedMotion}
                 theme={themeClass}
                 cameraDesired={cameraApi.desired}
+                cameraInteractive={transitionPhase === "idle" && (activeMode === "overview" || activeMode === "mission")}
                 workers={workers}
                 selectedWorkerId={selectedWorker?.id ?? null}
                 hoveredWorkerId={hoveredWorkerId}
@@ -250,6 +251,9 @@ export function LandingPage() {
           onLanguageChange={setLanguage}
           onThemeChange={setTheme}
           onClearWorker={clearWorker}
+          onZoomIn={cameraApi.zoomIn}
+          onZoomOut={cameraApi.zoomOut}
+          onCameraReset={cameraApi.resetView}
         />
         <LayerSidebar
           activeMode={activeMode}
@@ -268,6 +272,7 @@ export function LandingPage() {
           reducedMotion={reducedMotion}
           theme={themeClass}
           copy={copy.lab}
+          cameraCopy={copy.hud}
         />
       )}
 
@@ -278,6 +283,7 @@ export function LandingPage() {
           reducedMotion={reducedMotion}
           theme={themeClass}
           copy={copy.contact}
+          cameraCopy={copy.hud}
         />
       )}
     </div>

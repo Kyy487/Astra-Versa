@@ -3,6 +3,7 @@ import { Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { WorkshopActivity, WorkshopMember } from "../../../data/workshopTeam";
+import { shouldIgnoreSceneClick } from "../../landing/scene/core/interactionState";
 
 type TechnicianProps = {
   member: WorkshopMember;
@@ -281,6 +282,7 @@ export function Technician({
         }}
         onClick={(event) => {
           event.stopPropagation();
+          if (shouldIgnoreSceneClick()) return;
           onSelect(member);
         }}
       >
@@ -382,6 +384,7 @@ export function Technician({
           }}
           onClick={(event) => {
             event.stopPropagation();
+            if (shouldIgnoreSceneClick()) return;
             onSelect(member);
           }}
         >

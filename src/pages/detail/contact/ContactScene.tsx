@@ -5,8 +5,17 @@ import { SceneFallback } from "../../landing/scene/core/SceneFallback";
 import { LAB_THEMES, type LabThemePreset } from "../lab/labTheme";
 import type { LandingTheme } from "../../landing/scene/theme";
 import { ContactRoom } from "./ContactRoom";
+import { ContactCameraInteractions } from "./ContactCameraInteractions";
+import { ContactCameraRig } from "./ContactCameraRig";
+import type { ContactCameraRef } from "./useContactCamera";
 
-type ContactSceneProps = { paused: boolean; reducedMotion: boolean; theme: LandingTheme; label?: string };
+type ContactSceneProps = {
+  paused: boolean;
+  reducedMotion: boolean;
+  theme: LandingTheme;
+  label?: string;
+  cameraDesired: ContactCameraRef;
+};
 type BoundaryState = { hasError: boolean };
 
 class ContactErrorBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, BoundaryState> {
@@ -80,7 +89,7 @@ function SkyObjects({ theme, paused, reducedMotion }: { theme: LandingTheme; pau
   );
 }
 
-export function ContactScene({ paused, reducedMotion, theme, label = "Kontak" }: ContactSceneProps) {
+export function ContactScene({ paused, reducedMotion, theme, label = "Kontak", cameraDesired }: ContactSceneProps) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const preset = LAB_THEMES[theme];
@@ -106,6 +115,8 @@ export function ContactScene({ paused, reducedMotion, theme, label = "Kontak" }:
         }}
         onPointerMissed={() => { setHoveredId(null); setActiveId(null); }}
       >
+        <ContactCameraRig desired={cameraDesired} reducedMotion={reducedMotion} />
+        <ContactCameraInteractions desired={cameraDesired} enabled={!paused} />
         <color attach="background" args={[preset.background]} />
         <fog attach="fog" args={[preset.fogColor, preset.fogNear, preset.fogFar]} />
         <ambientLight intensity={preset.ambient.intensity} color={preset.ambient.color} />

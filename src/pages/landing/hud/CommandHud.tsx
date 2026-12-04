@@ -7,6 +7,7 @@ import type { LandingTheme } from "../scene/theme";
 import type { WorkerData } from "../scene/shared/workersData";
 import { Icon, type IconName } from "./icons";
 import { LanguageSwitch } from "./LanguageSwitch";
+import { CameraZoomControls } from "./CameraZoomControls";
 
 type CommandHudProps = {
   activeMode: CommandMode;
@@ -19,6 +20,9 @@ type CommandHudProps = {
   onLanguageChange: (language: LandingLanguage) => void;
   onThemeChange: (theme: LandingTheme) => void;
   onClearWorker: () => void;
+  onZoomIn: () => void;
+  onZoomOut: () => void;
+  onCameraReset: () => void;
 };
 
 const THEME_OPTIONS: { id: LandingTheme; icon: IconName; labelKey: "themeDay" | "themeSunset" | "themeNight" }[] = [
@@ -38,6 +42,9 @@ export function CommandHud({
   onLanguageChange,
   onThemeChange,
   onClearWorker,
+  onZoomIn,
+  onZoomOut,
+  onCameraReset,
 }: CommandHudProps) {
   const [infoOpen, setInfoOpen] = useState(false);
   const [assetListOpen, setAssetListOpen] = useState(false);
@@ -191,6 +198,15 @@ export function CommandHud({
           </section>
         )}
       </div>
+
+      {activeMode !== "assets" && activeMode !== "contact" && (
+        <CameraZoomControls
+          onZoomIn={onZoomIn}
+          onZoomOut={onZoomOut}
+          onReset={onCameraReset}
+          copy={copy.hud}
+        />
+      )}
 
       {selectedWorker && (
         <aside className="lp3d-worker-card" role="status">

@@ -3,8 +3,10 @@ import type { WorkshopMember } from "../../data/workshopTeam";
 import type { LandingDictionary } from "../../i18n/types";
 import type { LandingTheme } from "./scene/theme";
 import { CanvasErrorBoundary } from "./scene/core/CanvasErrorBoundary";
+import { CameraZoomControls } from "./hud/CameraZoomControls";
 import { LabScene } from "../detail/lab/LabScene";
 import { TechnicianDetailPanel } from "../detail/lab/TechnicianDetailPanel";
+import { useLabCamera } from "../detail/lab/useLabCamera";
 import "../detail/lab/lab.css";
 
 type LandingLabScreenProps = {
@@ -13,6 +15,7 @@ type LandingLabScreenProps = {
   reducedMotion: boolean;
   theme: LandingTheme;
   copy: LandingDictionary["scene"]["lab"];
+  cameraCopy: LandingDictionary["scene"]["hud"];
 };
 
 export function LandingLabScreen({
@@ -21,12 +24,18 @@ export function LandingLabScreen({
   reducedMotion,
   theme,
   copy,
+  cameraCopy,
 }: LandingLabScreenProps) {
   const [selected, setSelected] = useState<WorkshopMember | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [canvasFailed, setCanvasFailed] = useState(false);
+  const { desired, zoomIn, zoomOut, resetView } = useLabCamera();
 
   const closeDetail = useCallback(() => setSelected(null), []);
+
+  useEffect(() => {
+    resetView();
+  }, [selected, resetView]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -55,6 +64,7 @@ export function LandingLabScreen({
             theme={theme}
             hint={copy.hoverHint}
             detailBadge={copy.detailBadge}
+            cameraDesired={desired}
             onHover={setHoveredId}
             onSelect={setSelected}
           />
@@ -62,6 +72,10 @@ export function LandingLabScreen({
       ) : (
         <div className="lab-fallback" data-testid="lab-fallback">{copy.label}</div>
       )}
+
+      {canRender3d && !canvasFailed ? (
+        <CameraZoomControls onZoomIn={zoomIn} onZoomOut={zoomOut} onReset={resetView} copy={cameraCopy} />
+      ) : null}
 
       {!selected ? <p className="lab-center-hint" aria-hidden="true">{copy.hoverHint}</p> : null}
       {selected && (
@@ -73,6 +87,3 @@ export function LandingLabScreen({
     </section>
   );
 }
-
-
-
