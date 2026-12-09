@@ -1,0 +1,10 @@
+{
+  "description": "A detailed drone website concept helps enthusiasts explore drone features, discover products, and find inspiration for their next aerial adventure.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

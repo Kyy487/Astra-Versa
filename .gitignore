@@ -13,3 +13,12 @@ npm-debug.log*
 
 coverage
 *.tsbuildinfo
+.idea/
+mobile/build/
+mobile/.dart_tool/
+backend/venv/
+backend/.venv/
+backend/.pytest_cache/
+backend/.ruff_cache/
+backend/logs/
+**/__pycache__/
